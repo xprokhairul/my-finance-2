@@ -1,0 +1,32 @@
+name: Build Android APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - name: Generate Android project files
+        run: flutter create . --platforms=android --org com.personalfinance --project-name my_finance
+      - name: Configure biometric authentication
+        shell: bash
+        run: |
+          MANIFEST=android/app/src/main/AndroidManifest.xml
+          sed -i 's/<manifest xmlns:android=/<manifest xmlns:android=/' "$MANIFEST"
+          sed -i '/<application/i\    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>' "$MANIFEST"
+          MAIN=$(find android/app/src/main/kotlin -name MainActivity.kt | head -n 1)
+          if [ -n "$MAIN" ]; then
+            sed -i 's/import io.flutter.embedding.android.FlutterActivity/import io.flutter.embedding.android.FlutterFragmentActivity/' "$MAIN"
+            sed -i 's/: FlutterActivity()/: FlutterFragmentActivity()/' "$MAIN"
+          fi
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-finance-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
