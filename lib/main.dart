@@ -290,7 +290,7 @@ class _FinanceHomeState extends State<FinanceHome> {
       return Card(color:const Color(0xFF151D31),child:ListTile(
         title:Text(e.key),subtitle:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
           Text('${money.format(spent)} spent of ${money.format(e.value)}'),
-          const SizedBox(height:6),LinearProgressIndicator(value:ratio),
+          const SizedBox(height:6),LinearProgressIndicator(value:ratio.toDouble()),
         ]),
         trailing:IconButton(icon:const Icon(Icons.edit_outlined),onPressed:()=>_editBudget(e.key,e.value)),
       ));
